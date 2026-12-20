@@ -3,9 +3,10 @@ import { facts } from '../lib/facts';
 import { systemPrompt } from '../lib/views';
 
 /**
- * In-browser models. The first four run on the GPU through WebLLM, as listed
+ * In-browser models. All but the last run on the GPU through WebLLM, as listed
  * in its prebuilt config. The last runs on the CPU through wllama (see cpu.ts).
- * Weights are downloaded from Hugging Face on first use, then cached.
+ * Weights are downloaded on first use, then cached: from Hugging Face, or
+ * from this site's own domain for a model marked selfHosted.
  * /model-test compares them all.
  */
 interface Model {
@@ -14,8 +15,21 @@ interface Model {
   download: string;
   /** A GGUF file for the CPU engine, found in the repo by its quantization. Without it the model runs on WebLLM. */
   gguf?: { repo: string; quant: string };
+  /**
+   * Where this site serves the model itself (the brentryan/models and
+   * brentryan/models-2 repos on GitHub Pages), so chat works on networks that
+   * block Hugging Face. GitHub refuses files over 100 MB, which rules out
+   * Llama 3.2 3B: one of its weight files is 197 MB.
+   */
+  selfHosted?: string;
 }
 export const MODELS: Model[] = [
+  {
+    id: 'SmolLM2-1.7B-Instruct-q4f16_1-MLC',
+    label: 'SmolLM2 1.7B',
+    download: 'about 1 GB',
+    selfHosted: 'https://brentryan.com/models/SmolLM2-1.7B-Instruct-q4f16_1-MLC',
+  },
   { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 3B', download: 'about 2 GB' },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 1.5B', download: 'about 1 GB' },
   { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 1B', download: 'about 0.8 GB' },
@@ -32,7 +46,7 @@ const DESKTOP_MODEL = MODELS[0];
  * Phones get the small model on the CPU. On the GPU an iPhone crashed loading
  * the large model and dropped the small one as soon as it started answering.
  */
-const PHONE_MODEL = MODELS[4];
+const PHONE_MODEL = MODELS[5];
 
 /** Phones and tablets. iPads report a Mac user agent, so touch points give them away. */
 export const isPhone = (userAgent: string, maxTouchPoints = 0) =>
@@ -83,10 +97,17 @@ export async function load(
     cpu = mod;
     return;
   }
-  const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
+  const { CreateWebWorkerMLCEngine, prebuiltAppConfig } = await import('@mlc-ai/web-llm');
   worker = new Worker(new URL('./llm.worker.ts', import.meta.url), { type: 'module' });
+  const selfHosted = new Map(MODELS.filter((m) => m.selfHosted).map((m) => [m.id, m.selfHosted!]));
   engine = await CreateWebWorkerMLCEngine(worker, modelId, {
     initProgressCallback: (p) => onProgress(p.text, p.progress),
+    appConfig: {
+      ...prebuiltAppConfig,
+      model_list: prebuiltAppConfig.model_list.map((m) =>
+        selfHosted.has(m.model_id) ? { ...m, model: selfHosted.get(m.model_id)! } : m,
+      ),
+    },
   });
 }
 

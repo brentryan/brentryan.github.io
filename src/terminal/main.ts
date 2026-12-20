@@ -128,7 +128,7 @@ async function loadModel(): Promise<boolean> {
     el.textContent = `Could not load the model${reason ? ': ' + reason : ''}.`;
     el.className = 'line error';
     // A blocked download surfaces as a bare fetch failure with no useful message.
-    if (!reason || /fetch|network|load failed/i.test(reason))
+    if (!chat.MODEL.selfHosted && (!reason || /fetch|network|load failed/i.test(reason)))
       say('The model files come from huggingface.co, which some networks block.', 'dim');
     say('Commands still work: /help', 'dim');
     return false;
