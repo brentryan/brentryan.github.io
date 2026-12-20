@@ -90,6 +90,13 @@ export async function ask(
   return { text, tokens };
 }
 
+/**
+ * WebLLM's worker sends failures back as plain strings, not Error objects, so
+ * reading `.message` alone prints "undefined".
+ */
+export const errorText = (err: unknown): string =>
+  err instanceof Error ? err.message : typeof err === 'string' ? err : err == null ? '' : String(err);
+
 export function interrupt(): void {
   engine?.interruptGenerate();
 }

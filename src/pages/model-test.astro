@@ -124,7 +124,7 @@
             try {
               await runModel(model);
             } catch (err) {
-              $('status').textContent = `${model.label} failed: ${(err as Error)?.message ?? 'download blocked or out of memory'}`;
+              $('status').textContent = `${model.label} failed: ${chat.errorText(err) || 'download blocked or out of memory'}`;
             }
             document.querySelectorAll('button').forEach((x) => (x.disabled = false));
           };
