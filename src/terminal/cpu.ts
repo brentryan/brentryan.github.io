@@ -18,15 +18,15 @@ export interface Message {
 let wllama: Wllama | undefined;
 let abort: AbortController | undefined;
 
-/** Download (or read from cache) a GGUF file and start it on the CPU. */
+/** Download (or read from cache) a GGUF file from Hugging Face and start it on the CPU. */
 export async function load(
-  url: string,
+  source: { repo: string; quant: string },
   contextWindow: number,
   onProgress: (text: string, fraction: number) => void,
 ): Promise<void> {
   const next = new Wllama({ default: wasmUrl }, { logger: LoggerWithoutDebug });
   next.setCompat({ wasm: compatWasmUrl });
-  await next.loadModelFromUrl(url, {
+  await next.loadModelFromHF(source, {
     n_gpu_layers: 0,
     n_ctx: contextWindow,
     progressCallback: ({ loaded, total }) => onProgress('downloading', total ? loaded / total : 0),

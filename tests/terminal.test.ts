@@ -127,11 +127,6 @@ describe('chat error text', () => {
     expect(errorText(undefined)).toBe('');
   });
 
-  it('serves the phone model from the site domain', () => {
-    expect(pickModel('iPhone').gguf).toMatch(/^https:\/\/brentryan\.com\/models\/.+-00001-of-\d{5}\.gguf$/);
-    expect(pickModel('Macintosh').gguf).toBeUndefined();
-  });
-
   it('recognises a model the browser dropped', () => {
     expect(modelDropped('Object has already been disposed')).toBe(true);
     expect(modelDropped('The WebGPU device was lost')).toBe(true);
