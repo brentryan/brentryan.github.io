@@ -43,9 +43,11 @@ entries before committing a dependency change.
 ## Chat
 
 The chat runs entirely in the visitor's browser. There is no backend, no API
-key and no logging. The model downloads from huggingface.co only after the
-visitor asks a question and accepts the download. Networks that block
-huggingface.co cannot load it.
+key and no logging. The model downloads only after the visitor asks a
+question and accepts the download. Desktop models come from huggingface.co,
+so networks that block it cannot load them. The phone model is served from
+brentryan.com/models (the brentryan/models repo), split into parts under the
+GitHub Pages file limit.
 
 There are two engines, picked with the model in `src/terminal/chat.ts`:
 
