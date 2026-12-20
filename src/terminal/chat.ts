@@ -28,10 +28,18 @@ export const pickModel = (userAgent: string, maxTouchPoints = 0) =>
 export const MODEL =
   typeof navigator === 'undefined' ? DESKTOP_MODEL : pickModel(navigator.userAgent, navigator.maxTouchPoints);
 
+/**
+ * Phone browsers drop the model mid-answer when the tab runs out of GPU memory
+ * ("Object has already been disposed"). Half the context window and a brief
+ * facts prompt cut what an answer needs.
+ */
+const LITE = MODEL === PHONE_MODEL;
+const LITE_CONTEXT_WINDOW = 2048;
+
 export const MAX_INPUT = 500;
 export const MAX_TOKENS = 300;
 /** Earlier question and answer pairs sent with each request. */
-export const HISTORY_TURNS = 3;
+export const HISTORY_TURNS = LITE ? 1 : 3;
 
 export interface Turn {
   question: string;
@@ -52,9 +60,12 @@ export async function load(
   const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
   await unload();
   worker = new Worker(new URL('./llm.worker.ts', import.meta.url), { type: 'module' });
-  engine = await CreateWebWorkerMLCEngine(worker, modelId, {
-    initProgressCallback: (p) => onProgress(p.text, p.progress),
-  });
+  engine = await CreateWebWorkerMLCEngine(
+    worker,
+    modelId,
+    { initProgressCallback: (p) => onProgress(p.text, p.progress) },
+    LITE ? { context_window_size: LITE_CONTEXT_WINDOW } : undefined,
+  );
 }
 
 export async function ask(
@@ -69,7 +80,7 @@ export async function ask(
     max_tokens: MAX_TOKENS,
     temperature: 0.2,
     messages: [
-      { role: 'system', content: systemPrompt(facts) },
+      { role: 'system', content: systemPrompt(facts, LITE) },
       ...history.slice(-HISTORY_TURNS).flatMap((t) => [
         { role: 'user' as const, content: t.question },
         { role: 'assistant' as const, content: t.answer },
@@ -96,6 +107,9 @@ export async function ask(
  */
 export const errorText = (err: unknown): string =>
   err instanceof Error ? err.message : typeof err === 'string' ? err : err == null ? '' : String(err);
+
+/** WebLLM unloads the model when the browser takes the GPU away, and later calls fail like this. */
+export const modelDropped = (reason: string): boolean => /disposed|device.*lost/i.test(reason);
 
 export function interrupt(): void {
   engine?.interruptGenerate();
