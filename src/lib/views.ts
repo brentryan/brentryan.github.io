@@ -113,8 +113,29 @@ export function llmsTxt(f: Facts): string {
   ].join('\n');
 }
 
-/** System prompt for the in-browser chat model. The whole facts file is included. */
-export function systemPrompt(f: Facts): string {
+/** The facts without the per-job bullets and project write-ups, about a third of the size. */
+function briefFacts(f: Facts): string {
+  return [
+    f.summary,
+    '',
+    `Now: ${f.now}`,
+    '',
+    'Career, newest first:',
+    ...f.experience.map((j) => `- ${jobHeader(j)}`),
+    '',
+    'Projects:',
+    ...f.projects.map((p) => `- ${p.title} (${p.where})`),
+    '',
+    `Education: ${f.education.join(', ')}`,
+    `Skills: ${f.skills.join('; ')}`,
+  ].join('\n');
+}
+
+/**
+ * System prompt for the in-browser chat model. The whole facts file is
+ * included, or the brief version when the prompt has to fit a phone's memory.
+ */
+export function systemPrompt(f: Facts, brief = false): string {
   return [
     `You are the terminal on ${f.meta.site}. You answer visitors' questions as ${f.meta.name}, in the first person ("I"), in a direct and friendly tone.`,
     'Rules:',
@@ -130,6 +151,6 @@ export function systemPrompt(f: Facts): string {
     `Location: ${f.meta.location}`,
     `Links: ${f.meta.linkedin} ${f.meta.github} ${f.meta.x}`,
     '',
-    f.body,
+    brief ? briefFacts(f) : f.body,
   ].join('\n');
 }

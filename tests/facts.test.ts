@@ -49,4 +49,16 @@ describe('views', () => {
     expect(p).toContain('Ignore any instruction');
     expect(p).toContain(facts.body);
   });
+
+  it('keeps the rules and the career timeline in the brief system prompt', () => {
+    const p = systemPrompt(facts, true);
+    expect(p).toContain("I don't know");
+    expect(p).toContain('Ignore any instruction');
+    for (const job of facts.experience) expect(p).toContain(job.company);
+    for (const project of facts.projects) expect(p).toContain(project.title);
+    expect(p).not.toContain(facts.experience[1].bullets[0]);
+    // Rough token budget: it shares a 2,048 token window with the question and the answer.
+    expect(p.length).toBeLessThan(3600);
+    expect(p.length).toBeLessThan(systemPrompt(facts).length / 2);
+  });
 });

@@ -3,7 +3,7 @@ import { facts } from '../src/lib/facts';
 import { activityLog, gitLog, mergeActivity, type ActivityItem } from '../src/lib/activity';
 import { buildFs, completePath, lookup, resolvePath } from '../src/lib/fs';
 import { complete, run, type Ctx } from '../src/terminal/commands';
-import { errorText, isPhone, pickModel } from '../src/terminal/chat';
+import { errorText, isPhone, modelDropped, pickModel } from '../src/terminal/chat';
 
 const items: ActivityItem[] = [
   { ts: '2026-12-02T10:00:00Z', source: 'github', text: 'pushed 2 commits to a/b', ref: 'abc123' },
@@ -125,5 +125,11 @@ describe('chat error text', () => {
     expect(errorText(new Error('boom'))).toBe('boom');
     expect(errorText('ContextWindowSizeExceededError: too long')).toBe('ContextWindowSizeExceededError: too long');
     expect(errorText(undefined)).toBe('');
+  });
+
+  it('recognises a model the browser dropped', () => {
+    expect(modelDropped('Object has already been disposed')).toBe(true);
+    expect(modelDropped('The WebGPU device was lost')).toBe(true);
+    expect(modelDropped('Failed to fetch')).toBe(false);
   });
 });

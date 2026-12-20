@@ -175,7 +175,14 @@ async function ask(question: string): Promise<void> {
   } catch (err) {
     // Drop the empty answer line and show what WebLLM reported.
     if (!el.textContent) el.remove();
-    say(`Chat failed: ${chat.errorText(err) || 'no reason given'}`, 'error');
+    const reason = chat.errorText(err);
+    if (chat.modelDropped(reason)) {
+      // Clear the dead engine so the next question reloads the model from cache.
+      await chat.unload();
+      say('Chat failed: the browser ran out of graphics memory and dropped the model. Ask again to reload it.', 'error');
+    } else {
+      say(`Chat failed: ${reason || 'no reason given'}`, 'error');
+    }
   }
 }
 
