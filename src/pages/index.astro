@@ -1,0 +1,449 @@
+---
+import font400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import font700 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2?url';
+import { facts } from '../lib/facts';
+
+const m = facts.meta;
+const site = m.site;
+const role = `${m.title} at ${m.employer}`;
+const title = `${m.name} | ${role} | ${m.location}`;
+const description = `${m.name} is ${role}, based in ${m.location}. Ask this terminal about his career in software architecture and engineering leadership.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: m.name,
+  url: site,
+  jobTitle: m.title,
+  worksFor: { '@type': 'Organization', name: m.employer, url: m.employer_url },
+  address: { '@type': 'PostalAddress', addressLocality: 'Ashburn', addressRegion: 'VA', addressCountry: 'US' },
+  sameAs: [m.github, m.x, m.linkedin],
+};
+
+const questions = [
+  'What do you do at Cvent?',
+  'What did you build at Zynga?',
+  'How did you get started?',
+  "What's your tech stack?",
+];
+const shortcuts = ['/help', '/resume', '/now', 'man brent', './defend'];
+
+const fontFace = `
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url('${font400}') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;font-display:swap;src:url('${font700}') format('woff2')}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={site + '/'} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="text/plain" href="/resume.txt" title="Resume (plain text)" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="brentryan.com" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={site + '/'} />
+    <meta property="og:image" content={site + '/og.jpg'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="profile:first_name" content="Brent" />
+    <meta property="profile:last_name" content="Ryan" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@tweetbrentryan" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <style set:html={fontFace}></style>
+    <noscript><style>#boot{display:none}</style></noscript>
+  </head>
+  <body>
+    <canvas id="boot" aria-hidden="true"></canvas>
+    <div id="app">
+      <main id="screen">
+        <header class="banner">
+          <p class="banner-tag">* Welcome to brentryan.com</p>
+          <h1>{m.name}</h1>
+          <p class="banner-title">{role} <span class="dim">|</span> {m.location}</p>
+          <p class="banner-hint dim">Ask a question, or type /help for commands.</p>
+        </header>
+
+        <section id="static" aria-label={`About ${m.name}`}>
+          <h2><span class="ps1">~ &gt;</span> cat README.md <span class="dim"># about {m.name}</span></h2>
+          <p>{facts.summary}</p>
+
+          <h2><span class="ps1">~ &gt;</span> ls career/ <span class="dim"># career timeline</span></h2>
+          {
+            facts.experience.map((j) => (
+              <details>
+                <summary>
+                  <span class="dates">{j.dates}</span> {j.role}, {j.company}
+                </summary>
+                <ul>
+                  {j.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              </details>
+            ))
+          }
+
+          <h2><span class="ps1">~ &gt;</span> ls projects/ <span class="dim"># things I built</span></h2>
+          <dl>
+            {
+              facts.projects.map((p) => (
+                <>
+                  <dt>
+                    {p.title} <span class="dim">({p.where})</span>
+                  </dt>
+                  <dd>{p.body}</dd>
+                </>
+              ))
+            }
+          </dl>
+
+          <h2><span class="ps1">~ &gt;</span> cat skills education <span class="dim"># skills and education</span></h2>
+          <p>{facts.skills.join(' · ')}</p>
+          <p>Education: {facts.education.join(', ')}</p>
+
+          <h2><span class="ps1">~ &gt;</span> /links <span class="dim"># find me elsewhere</span></h2>
+          <p class="links">
+            <a href={m.linkedin} rel="me noopener">LinkedIn</a>
+            <a href={m.github} rel="me noopener">GitHub</a>
+            <a href={m.x} rel="me noopener">X</a>
+            <a href="/resume.txt">resume.txt</a>
+          </p>
+        </section>
+
+        <div id="output" role="log" aria-live="polite"></div>
+      </main>
+
+      <div id="menu" role="listbox" aria-label="Commands" hidden></div>
+
+      <nav id="chips" aria-label="Suggestions">
+        {questions.map((q) => <button type="button" data-run={q}>{q}</button>)}
+        {shortcuts.map((s) => <button type="button" class="cmd" data-run={s}>{s}</button>)}
+      </nav>
+
+      <form id="prompt" autocomplete="off">
+        <label id="ps1" class="ps1" for="input">~ &gt;</label>
+        <input
+          id="input"
+          type="text"
+          maxlength="500"
+          spellcheck="false"
+          autocapitalize="off"
+          autocorrect="off"
+          enterkeyhint="send"
+          aria-label="Type a command or a question"
+        />
+      </form>
+
+      <footer id="status">
+        <span id="status-model">chat: not loaded</span>
+        <span id="status-tokens">0 tokens</span>
+        <span class="notice">Chat runs in your browser on a small model and can be wrong. Nothing you type is sent or logged.</span>
+      </footer>
+    </div>
+    <div id="game" hidden></div>
+
+    <style is:global>
+      :root {
+        --bg: #0a0a0a;
+        --accent: #00ff66;
+        --body: #9fe8b0;
+        --dim: #6a9a78;
+        --error: #ff7a7a;
+        --line: #1d3a26;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--body);
+        font: 15px/1.55 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        -webkit-text-size-adjust: 100%;
+        overflow: hidden;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        background: var(--bg);
+        /* Failsafe: the overlay clears itself even if the script never runs. */
+        animation: boot-out 0.3s 1.9s forwards;
+      }
+      #boot.done {
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      @keyframes boot-out {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot {
+          display: none;
+        }
+      }
+      #app {
+        position: fixed;
+        top: var(--vvt, 0);
+        left: 0;
+        right: 0;
+        height: var(--vvh, 100dvh);
+        display: flex;
+        flex-direction: column;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      #screen {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 0 8px;
+        overscroll-behavior: contain;
+      }
+      a {
+        color: var(--accent);
+      }
+      .dim {
+        color: var(--dim);
+      }
+      .ps1 {
+        color: var(--accent);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .banner {
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+      }
+      .banner p {
+        margin: 0;
+      }
+      .banner-tag {
+        color: var(--accent);
+      }
+      h1 {
+        margin: 4px 0 0;
+        font-size: 22px;
+        color: var(--accent);
+      }
+      h2 {
+        margin: 18px 0 6px;
+        font-size: inherit;
+        font-weight: 400;
+        color: #d6ffe0;
+      }
+      #static p,
+      #static dl {
+        margin: 0 0 6px;
+      }
+      details {
+        margin: 2px 0;
+      }
+      summary {
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      summary:hover {
+        color: var(--accent);
+      }
+      .dates {
+        display: inline-block;
+        min-width: 21ch;
+        color: var(--dim);
+      }
+      ul {
+        margin: 4px 0 8px;
+        padding-left: 3ch;
+      }
+      dt {
+        color: #d6ffe0;
+      }
+      dd {
+        margin: 0 0 6px 3ch;
+      }
+      .links a {
+        margin-right: 2ch;
+      }
+      .line {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        min-height: 1.55em;
+      }
+      .line.echo {
+        margin-top: 10px;
+        color: #d6ffe0;
+      }
+      .line.accent {
+        color: var(--accent);
+      }
+      .line.dim {
+        color: var(--dim);
+      }
+      .line.error {
+        color: var(--error);
+      }
+      .line.answer {
+        border-left: 2px solid var(--line);
+        padding-left: 1.5ch;
+      }
+      #menu {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        margin-bottom: 6px;
+        max-height: 40vh;
+        overflow-y: auto;
+      }
+      #menu button {
+        display: flex;
+        gap: 2ch;
+        width: 100%;
+        padding: 6px 10px;
+        text-align: left;
+      }
+      #menu button span:first-child {
+        min-width: 12ch;
+        color: var(--accent);
+      }
+      #menu button[aria-selected='true'] {
+        background: #10281a;
+      }
+      button {
+        font: inherit;
+        color: var(--body);
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      #chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 6px 0;
+        scrollbar-width: none;
+      }
+      #chips button {
+        flex: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        min-height: 36px;
+        white-space: nowrap;
+      }
+      #chips button.cmd {
+        color: var(--accent);
+      }
+      #chips button:hover,
+      #chips button:focus-visible {
+        border-color: var(--accent);
+      }
+      #prompt {
+        display: flex;
+        align-items: center;
+        gap: 1ch;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 12px;
+      }
+      #prompt:focus-within {
+        border-color: var(--accent);
+      }
+      #input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        /* 16px keeps iOS from zooming the page on focus. */
+        font-size: 16px;
+        color: #d6ffe0;
+        background: none;
+        border: 0;
+        outline: 0;
+        caret-color: var(--accent);
+      }
+      #status {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 2ch;
+        padding: 6px 2px 10px;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      #status .notice {
+        margin-left: auto;
+      }
+      #game {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: var(--bg);
+      }
+      #game canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      @media (max-width: 640px) {
+        html,
+        body {
+          font-size: 13.5px;
+        }
+        #app {
+          padding: 0 10px;
+        }
+        /* The banner collapses to a single line on phones. */
+        .banner {
+          display: flex;
+          align-items: baseline;
+          gap: 1ch;
+          padding: 8px 10px;
+          white-space: nowrap;
+          overflow: hidden;
+        }
+        .banner-tag,
+        .banner-hint {
+          display: none;
+        }
+        h1 {
+          margin: 0;
+          font-size: inherit;
+        }
+        .banner-title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .dates {
+          min-width: 0;
+          margin-right: 1ch;
+        }
+        #status .notice {
+          margin-left: 0;
+        }
+      }
+    </style>
+    <script>
+      import '../terminal/main';
+    </script>
+  </body>
+</html>
