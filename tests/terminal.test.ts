@@ -3,7 +3,7 @@ import { facts } from '../src/lib/facts';
 import { activityLog, gitLog, mergeActivity, type ActivityItem } from '../src/lib/activity';
 import { buildFs, completePath, lookup, resolvePath } from '../src/lib/fs';
 import { complete, run, type Ctx } from '../src/terminal/commands';
-import { isPhone, pickModel } from '../src/terminal/chat';
+import { errorText, isPhone, pickModel } from '../src/terminal/chat';
 
 const items: ActivityItem[] = [
   { ts: '2026-12-02T10:00:00Z', source: 'github', text: 'pushed 2 commits to a/b', ref: 'abc123' },
@@ -117,5 +117,13 @@ describe('chat model selection', () => {
     expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
     expect(pickModel(mac, 0).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
     expect(pickModel(windows, 10).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
+  });
+});
+
+describe('chat error text', () => {
+  it('reads Error objects and the plain strings the WebLLM worker sends', () => {
+    expect(errorText(new Error('boom'))).toBe('boom');
+    expect(errorText('ContextWindowSizeExceededError: too long')).toBe('ContextWindowSizeExceededError: too long');
+    expect(errorText(undefined)).toBe('');
   });
 });

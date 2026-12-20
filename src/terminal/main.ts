@@ -124,7 +124,7 @@ async function loadModel(): Promise<boolean> {
     statusModel.textContent = chat.MODEL.label;
     return true;
   } catch (err) {
-    const reason = (err as Error)?.message ?? '';
+    const reason = chat.errorText(err);
     el.textContent = `Could not load the model${reason ? ': ' + reason : ''}.`;
     el.className = 'line error';
     // A blocked download surfaces as a bare fetch failure with no useful message.
@@ -173,7 +173,9 @@ async function ask(question: string): Promise<void> {
     totalTokens += tokens;
     statusTokens.textContent = `${totalTokens.toLocaleString()} tokens`;
   } catch (err) {
-    say(`Chat failed: ${(err as Error).message}`, 'error');
+    // Drop the empty answer line and show what WebLLM reported.
+    if (!el.textContent) el.remove();
+    say(`Chat failed: ${chat.errorText(err) || 'no reason given'}`, 'error');
   }
 }
 
