@@ -36,6 +36,14 @@ export const MODEL =
 const LITE = MODEL === PHONE_MODEL;
 const LITE_CONTEXT_WINDOW = 2048;
 
+/**
+ * Models served from this site's own domain (the brentryan/models repo on
+ * GitHub Pages) instead of Hugging Face, which some networks block.
+ */
+export const SELF_HOSTED: Record<string, string> = {
+  [PHONE_MODEL.id]: `https://brentryan.com/models/${PHONE_MODEL.id}`,
+};
+
 export const MAX_INPUT = 500;
 export const MAX_TOKENS = 300;
 /** Earlier question and answer pairs sent with each request. */
@@ -57,13 +65,21 @@ export async function load(
   onProgress: (text: string, fraction: number) => void,
   modelId = MODEL.id,
 ): Promise<void> {
-  const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
+  const { CreateWebWorkerMLCEngine, prebuiltAppConfig } = await import('@mlc-ai/web-llm');
   await unload();
   worker = new Worker(new URL('./llm.worker.ts', import.meta.url), { type: 'module' });
   engine = await CreateWebWorkerMLCEngine(
     worker,
     modelId,
-    { initProgressCallback: (p) => onProgress(p.text, p.progress) },
+    {
+      initProgressCallback: (p) => onProgress(p.text, p.progress),
+      appConfig: {
+        ...prebuiltAppConfig,
+        model_list: prebuiltAppConfig.model_list.map((m) =>
+          m.model_id in SELF_HOSTED ? { ...m, model: SELF_HOSTED[m.model_id] } : m,
+        ),
+      },
+    },
     LITE ? { context_window_size: LITE_CONTEXT_WINDOW } : undefined,
   );
 }
