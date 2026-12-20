@@ -42,17 +42,25 @@ entries before committing a dependency change.
 
 ## Chat
 
-The chat uses [WebLLM](https://github.com/mlc-ai/web-llm) and runs entirely in
-the visitor's browser. There is no backend, no API key and no logging. The
-model downloads from huggingface.co only after the visitor asks a question and
-accepts the download. It needs WebGPU; browsers without it get the commands
-without chat. Networks that block
-huggingface.co cannot load it.
+The chat runs entirely in the visitor's browser. There is no backend, no API
+key and no logging. The model downloads only after the visitor asks a
+question and accepts the download. Desktop models come from huggingface.co,
+so networks that block it cannot load them. The phone model is served from
+brentryan.com/models (the brentryan/models repo), split into parts under the
+GitHub Pages file limit.
 
-Desktops load the larger model and phones and tablets load a small one, because
-the larger model crashes phone browsers when it loads. Both are picked in
-`src/terminal/chat.ts`. Compare the candidates at `/model-test` before changing
-either.
+There are two engines, picked with the model in `src/terminal/chat.ts`:
+
+- Desktops run the larger model on the GPU with
+  [WebLLM](https://github.com/mlc-ai/web-llm). It needs WebGPU; desktop
+  browsers without it get the commands without chat.
+- Phones and tablets run a small model on the CPU with
+  [wllama](https://github.com/ngxson/wllama) (`src/terminal/cpu.ts`). On the
+  GPU an iPhone crashed loading the larger model and dropped the small one as
+  soon as it started answering. The CPU is slow to read a prompt, so phones
+  get a brief version of the facts and a short "thinking..." wait.
+
+Compare the candidates at `/model-test` before changing either.
 
 ## When the title or employer changes
 

@@ -3,7 +3,7 @@ import { facts } from '../src/lib/facts';
 import { activityLog, gitLog, mergeActivity, type ActivityItem } from '../src/lib/activity';
 import { buildFs, completePath, lookup, resolvePath } from '../src/lib/fs';
 import { complete, run, type Ctx } from '../src/terminal/commands';
-import { errorText, isPhone, modelDropped, pickModel, SELF_HOSTED } from '../src/terminal/chat';
+import { errorText, isPhone, modelDropped, pickModel } from '../src/terminal/chat';
 
 const items: ActivityItem[] = [
   { ts: '2026-12-02T10:00:00Z', source: 'github', text: 'pushed 2 commits to a/b', ref: 'abc123' },
@@ -113,8 +113,8 @@ describe('chat model selection', () => {
   });
 
   it('gives phones the small model and desktops the large one', () => {
-    expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
-    expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
+    expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
+    expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
     expect(pickModel(mac, 0).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
     expect(pickModel(windows, 10).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
   });
@@ -128,10 +128,8 @@ describe('chat error text', () => {
   });
 
   it('serves the phone model from the site domain', () => {
-    expect(SELF_HOSTED['SmolLM2-360M-Instruct-q4f16_1-MLC']).toBe(
-      'https://brentryan.com/models/SmolLM2-360M-Instruct-q4f16_1-MLC',
-    );
-    expect(SELF_HOSTED['Llama-3.2-3B-Instruct-q4f16_1-MLC']).toBeUndefined();
+    expect(pickModel('iPhone').gguf).toMatch(/^https:\/\/brentryan\.com\/models\/.+-00001-of-\d{5}\.gguf$/);
+    expect(pickModel('Macintosh').gguf).toBeUndefined();
   });
 
   it('recognises a model the browser dropped', () => {

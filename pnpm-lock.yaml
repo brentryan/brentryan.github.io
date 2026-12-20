@@ -11,6 +11,12 @@ dependencies:
   '@mlc-ai/web-llm':
     specifier: 0.2.89
     version: 0.2.89
+  '@wllama/wllama':
+    specifier: 4.1.0
+    version: 4.1.0
+  '@wllama/wllama-compat':
+    specifier: 4.1.0
+    version: 4.1.0
   astro:
     specifier: 7.5.2
     version: 7.5.2
@@ -1033,6 +1039,14 @@ packages:
 
   /@webgpu/types@0.1.74:
     resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
+    dev: false
+
+  /@wllama/wllama-compat@4.1.0:
+    resolution: {integrity: sha512-GeFY0QcMf96UJowP1vXGGT5Les1ImEKfZLTvu8lqB5BXjckXxW1F4DmuG4iV7tERR+UZ257cHqCjnt13wvGIAw==}
+    dev: false
+
+  /@wllama/wllama@4.1.0:
+    resolution: {integrity: sha512-xth8DsL5/pxqZXf48TiY7Y+kRz/mmpxe8DMwuxeid8Mbzj5NoymuLVk4NpAlHxg2R8eD3bcFJv/IIVqGlF8HxQ==}
     dev: false
 
   /am-i-vibing@0.5.0:

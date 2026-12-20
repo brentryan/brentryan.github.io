@@ -128,7 +128,8 @@ async function loadModel(): Promise<boolean> {
     el.textContent = `Could not load the model${reason ? ': ' + reason : ''}.`;
     el.className = 'line error';
     // A blocked download surfaces as a bare fetch failure with no useful message.
-    if (!reason || /fetch|network|load failed/i.test(reason))
+    // Only the GPU models come from Hugging Face; the CPU model is on this site's domain.
+    if (!chat.MODEL.gguf && (!reason || /fetch|network|load failed/i.test(reason)))
       say('The model files come from huggingface.co, which some networks block.', 'dim');
     say('Commands still work: /help', 'dim');
     return false;
@@ -160,21 +161,27 @@ async function ask(question: string): Promise<void> {
     }
     if (!(await loadModel())) return;
   }
-  const el = lineEl({ text: '' });
-  el.classList.add('answer');
-  el.textContent = '';
+  // The CPU engine on phones can take a while to read the prompt, so show it is working.
+  const el = lineEl({ text: 'thinking...', cls: 'dim' });
   output.append(el);
+  let started = false;
   try {
     const { text, tokens } = await chat.ask(question, turns, (delta) => {
+      if (!started) {
+        started = true;
+        el.className = 'line answer';
+        el.textContent = '';
+      }
       el.textContent += delta;
       toBottom();
     });
+    if (!started) el.remove();
     turns.push({ question, answer: text });
     totalTokens += tokens;
     statusTokens.textContent = `${totalTokens.toLocaleString()} tokens`;
   } catch (err) {
-    // Drop the empty answer line and show what WebLLM reported.
-    if (!el.textContent) el.remove();
+    // Drop the empty answer line and show what the engine reported.
+    if (!started) el.remove();
     const reason = chat.errorText(err);
     if (chat.modelDropped(reason)) {
       // Clear the dead engine so the next question reloads the model from cache.
