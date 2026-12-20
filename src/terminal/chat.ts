@@ -3,25 +3,41 @@ import { facts } from '../lib/facts';
 import { systemPrompt } from '../lib/views';
 
 /**
- * In-browser models, as listed in WebLLM's prebuilt config. Weights are
- * downloaded from WebLLM's Hugging Face hosting on first use, then cached.
+ * In-browser models. The first four run on the GPU through WebLLM, as listed
+ * in its prebuilt config. The last runs on the CPU through wllama (see cpu.ts).
+ * Weights are downloaded from Hugging Face on first use, then cached.
  * /model-test compares them all.
  */
-export const MODELS = [
+interface Model {
+  id: string;
+  label: string;
+  download: string;
+  /** A GGUF file for the CPU engine, found in the repo by its quantization. Without it the model runs on WebLLM. */
+  gguf?: { repo: string; quant: string };
+}
+export const MODELS: Model[] = [
   { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 3B', download: 'about 2 GB' },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 1.5B', download: 'about 1 GB' },
   { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 1B', download: 'about 0.8 GB' },
   { id: 'SmolLM2-360M-Instruct-q4f16_1-MLC', label: 'SmolLM2 360M', download: 'a few hundred MB' },
+  {
+    id: 'SmolLM2-360M-Instruct-Q4_K_M',
+    label: 'SmolLM2 360M (CPU)',
+    download: 'about 270 MB',
+    gguf: { repo: 'bartowski/SmolLM2-360M-Instruct-GGUF', quant: 'Q4_K_M' },
+  },
 ];
 const DESKTOP_MODEL = MODELS[0];
-/** Small enough for a phone browser tab: about 0.4 GB of GPU memory against 2.3 GB. */
-const PHONE_MODEL = MODELS[3];
+/**
+ * Phones get the small model on the CPU. On the GPU an iPhone crashed loading
+ * the large model and dropped the small one as soon as it started answering.
+ */
+const PHONE_MODEL = MODELS[4];
 
 /** Phones and tablets. iPads report a Mac user agent, so touch points give them away. */
 export const isPhone = (userAgent: string, maxTouchPoints = 0) =>
   /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 
-/** The larger model crashes phone browsers when it loads, so phones get the small one. */
 export const pickModel = (userAgent: string, maxTouchPoints = 0) =>
   isPhone(userAgent, maxTouchPoints) ? PHONE_MODEL : DESKTOP_MODEL;
 
@@ -29,17 +45,16 @@ export const MODEL =
   typeof navigator === 'undefined' ? DESKTOP_MODEL : pickModel(navigator.userAgent, navigator.maxTouchPoints);
 
 /**
- * Phone browsers drop the model mid-answer when the tab runs out of GPU memory
- * ("Object has already been disposed"). Half the context window and a brief
- * facts prompt cut what an answer needs.
+ * The CPU engine is slow to read a prompt, so it gets the brief facts prompt,
+ * one turn of history and a context window sized to match.
  */
-const LITE = MODEL === PHONE_MODEL;
-const LITE_CONTEXT_WINDOW = 2048;
+const CPU_CONTEXT_WINDOW = 2048;
+const CPU_HISTORY_TURNS = 1;
 
 export const MAX_INPUT = 500;
 export const MAX_TOKENS = 300;
 /** Earlier question and answer pairs sent with each request. */
-export const HISTORY_TURNS = LITE ? 1 : 3;
+export const HISTORY_TURNS = 3;
 
 export interface Turn {
   question: string;
@@ -48,24 +63,31 @@ export interface Turn {
 
 let engine: MLCEngineInterface | undefined;
 let worker: Worker | undefined;
+let cpu: typeof import('./cpu') | undefined;
 
-export const supported = () => typeof navigator !== 'undefined' && 'gpu' in navigator;
-export const loaded = () => engine !== undefined;
+/** The GPU engine needs WebGPU. The CPU engine only needs WebAssembly. */
+export const supported = () =>
+  typeof navigator !== 'undefined' && (MODEL.gguf ? typeof WebAssembly !== 'undefined' : 'gpu' in navigator);
+export const loaded = () => engine !== undefined || cpu !== undefined;
 
-/** Download (or read from cache) and start the model. WebLLM is only imported here. */
+/** Download (or read from cache) and start the model. The engines are only imported here. */
 export async function load(
   onProgress: (text: string, fraction: number) => void,
   modelId = MODEL.id,
 ): Promise<void> {
-  const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
   await unload();
+  const gguf = MODELS.find((m) => m.id === modelId)?.gguf;
+  if (gguf) {
+    const mod = await import('./cpu');
+    await mod.load(gguf, CPU_CONTEXT_WINDOW, onProgress);
+    cpu = mod;
+    return;
+  }
+  const { CreateWebWorkerMLCEngine } = await import('@mlc-ai/web-llm');
   worker = new Worker(new URL('./llm.worker.ts', import.meta.url), { type: 'module' });
-  engine = await CreateWebWorkerMLCEngine(
-    worker,
-    modelId,
-    { initProgressCallback: (p) => onProgress(p.text, p.progress) },
-    LITE ? { context_window_size: LITE_CONTEXT_WINDOW } : undefined,
-  );
+  engine = await CreateWebWorkerMLCEngine(worker, modelId, {
+    initProgressCallback: (p) => onProgress(p.text, p.progress),
+  });
 }
 
 export async function ask(
@@ -73,20 +95,22 @@ export async function ask(
   history: Turn[],
   onToken: (delta: string) => void,
 ): Promise<{ text: string; tokens: number }> {
+  const messages = [
+    { role: 'system' as const, content: systemPrompt(facts, cpu !== undefined) },
+    ...history.slice(-(cpu ? CPU_HISTORY_TURNS : HISTORY_TURNS)).flatMap((t) => [
+      { role: 'user' as const, content: t.question },
+      { role: 'assistant' as const, content: t.answer },
+    ]),
+    { role: 'user' as const, content: question.slice(0, MAX_INPUT) },
+  ];
+  if (cpu) return cpu.ask(messages, MAX_TOKENS, onToken);
   if (!engine) throw new Error('model not loaded');
   const stream = await engine.chat.completions.create({
     stream: true,
     stream_options: { include_usage: true },
     max_tokens: MAX_TOKENS,
     temperature: 0.2,
-    messages: [
-      { role: 'system', content: systemPrompt(facts, LITE) },
-      ...history.slice(-HISTORY_TURNS).flatMap((t) => [
-        { role: 'user' as const, content: t.question },
-        { role: 'assistant' as const, content: t.answer },
-      ]),
-      { role: 'user', content: question.slice(0, MAX_INPUT) },
-    ],
+    messages,
   });
   let text = '';
   let tokens = 0;
@@ -112,13 +136,16 @@ export const errorText = (err: unknown): string =>
 export const modelDropped = (reason: string): boolean => /disposed|device.*lost/i.test(reason);
 
 export function interrupt(): void {
+  cpu?.interrupt();
   engine?.interruptGenerate();
 }
 
 /** Free the model and its worker. */
 export async function unload(): Promise<void> {
+  await cpu?.unload();
   await engine?.unload().catch(() => {});
   worker?.terminate();
+  cpu = undefined;
   engine = undefined;
   worker = undefined;
 }

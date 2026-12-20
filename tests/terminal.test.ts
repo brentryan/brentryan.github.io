@@ -113,8 +113,8 @@ describe('chat model selection', () => {
   });
 
   it('gives phones the small model and desktops the large one', () => {
-    expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
-    expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
+    expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
+    expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
     expect(pickModel(mac, 0).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
     expect(pickModel(windows, 10).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
   });
