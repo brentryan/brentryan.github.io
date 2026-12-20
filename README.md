@@ -45,12 +45,14 @@ entries before committing a dependency change.
 The chat uses [WebLLM](https://github.com/mlc-ai/web-llm) and runs entirely in
 the visitor's browser. There is no backend, no API key and no logging. The
 model downloads from huggingface.co only after the visitor asks a question and
-accepts the download. It needs WebGPU, so it works in desktop Chrome and Edge;
-other browsers and phones get the commands without chat. Networks that block
+accepts the download. It needs WebGPU; browsers without it get the commands
+without chat. Networks that block
 huggingface.co cannot load it.
 
-The model is the first entry of `MODELS` in `src/terminal/chat.ts`. Compare the
-candidates at `/model-test` before changing it.
+Desktops load the larger model and phones and tablets load a small one, because
+the larger model crashes phone browsers when it loads. Both are picked in
+`src/terminal/chat.ts`. Compare the candidates at `/model-test` before changing
+either.
 
 ## When the title or employer changes
 

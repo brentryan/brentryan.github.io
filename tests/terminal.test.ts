@@ -3,6 +3,7 @@ import { facts } from '../src/lib/facts';
 import { activityLog, gitLog, mergeActivity, type ActivityItem } from '../src/lib/activity';
 import { buildFs, completePath, lookup, resolvePath } from '../src/lib/fs';
 import { complete, run, type Ctx } from '../src/terminal/commands';
+import { isPhone, pickModel } from '../src/terminal/chat';
 
 const items: ActivityItem[] = [
   { ts: '2026-12-02T10:00:00Z', source: 'github', text: 'pushed 2 commits to a/b', ref: 'abc123' },
@@ -91,5 +92,30 @@ describe('commands', () => {
     expect(complete('cat no', ctx())).toEqual(['cat now.md']);
     expect(complete('cd ca', ctx())).toEqual(['cd career/']);
     expect(complete('man b', ctx())).toEqual(['man brent']);
+  });
+});
+
+describe('chat model selection', () => {
+  const iphone =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+  const android =
+    'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const mac =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+  it('treats phones and tablets as phones, including iPads with a Mac user agent', () => {
+    expect(isPhone(iphone, 5)).toBe(true);
+    expect(isPhone(android, 5)).toBe(true);
+    expect(isPhone(mac, 5)).toBe(true);
+    expect(isPhone(mac, 0)).toBe(false);
+    expect(isPhone(windows, 0)).toBe(false);
+  });
+
+  it('gives phones the small model and desktops the large one', () => {
+    expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
+    expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-q4f16_1-MLC');
+    expect(pickModel(mac, 0).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
+    expect(pickModel(windows, 10).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
   });
 });

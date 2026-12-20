@@ -5,14 +5,28 @@ import { systemPrompt } from '../lib/views';
 /**
  * In-browser models, as listed in WebLLM's prebuilt config. Weights are
  * downloaded from WebLLM's Hugging Face hosting on first use, then cached.
- * The first entry is the one the terminal uses; /model-test compares them all.
+ * /model-test compares them all.
  */
 export const MODELS = [
   { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 3B', download: 'about 2 GB' },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 1.5B', download: 'about 1 GB' },
   { id: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 1B', download: 'about 0.8 GB' },
+  { id: 'SmolLM2-360M-Instruct-q4f16_1-MLC', label: 'SmolLM2 360M', download: 'a few hundred MB' },
 ];
-export const MODEL = MODELS[0];
+const DESKTOP_MODEL = MODELS[0];
+/** Small enough for a phone browser tab: about 0.4 GB of GPU memory against 2.3 GB. */
+const PHONE_MODEL = MODELS[3];
+
+/** Phones and tablets. iPads report a Mac user agent, so touch points give them away. */
+export const isPhone = (userAgent: string, maxTouchPoints = 0) =>
+  /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+
+/** The larger model crashes phone browsers when it loads, so phones get the small one. */
+export const pickModel = (userAgent: string, maxTouchPoints = 0) =>
+  isPhone(userAgent, maxTouchPoints) ? PHONE_MODEL : DESKTOP_MODEL;
+
+export const MODEL =
+  typeof navigator === 'undefined' ? DESKTOP_MODEL : pickModel(navigator.userAgent, navigator.maxTouchPoints);
 
 export const MAX_INPUT = 500;
 export const MAX_TOKENS = 300;
