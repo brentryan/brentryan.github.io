@@ -1,0 +1,22 @@
+{
+  "name": "brentryan.com",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Terminal-style personal site for Brent Ryan",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "activity:github": "node scripts/fetch-github-activity.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@mlc-ai/web-llm": "0.2.89",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
