@@ -115,8 +115,10 @@ describe('chat model selection', () => {
   it('gives phones the small model and desktops the large one', () => {
     expect(pickModel(iphone, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
     expect(pickModel(android, 5).id).toBe('SmolLM2-360M-Instruct-Q4_K_M');
-    expect(pickModel(mac, 0).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
-    expect(pickModel(windows, 10).id).toBe('Llama-3.2-3B-Instruct-q4f16_1-MLC');
+    expect(pickModel(mac, 0).id).toBe('SmolLM2-1.7B-Instruct-q4f16_1-MLC');
+    expect(pickModel(windows, 10).id).toBe('SmolLM2-1.7B-Instruct-q4f16_1-MLC');
+    // The desktop model is served from the site's own domain, not Hugging Face.
+    expect(pickModel(mac, 0).selfHosted).toBe('https://brentryan.com/models/SmolLM2-1.7B-Instruct-q4f16_1-MLC');
   });
 });
 
