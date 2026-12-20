@@ -5,18 +5,15 @@ import { systemPrompt } from '../lib/views';
 /**
  * In-browser models. The first four run on the GPU through WebLLM, as listed
  * in its prebuilt config. The last runs on the CPU through wllama (see cpu.ts).
- * WebLLM's weights are downloaded from Hugging Face on first use, then cached.
- * The CPU model is served from this site's own domain (the brentryan/models
- * repo on GitHub Pages, split into parts under its 100 MB file limit), so
- * phone chat works on networks that block Hugging Face.
+ * Weights are downloaded from Hugging Face on first use, then cached.
  * /model-test compares them all.
  */
 interface Model {
   id: string;
   label: string;
   download: string;
-  /** URL of a GGUF file for the CPU engine (the first part, when it is split). Without it the model runs on WebLLM. */
-  gguf?: string;
+  /** A GGUF file for the CPU engine, found in the repo by its quantization. Without it the model runs on WebLLM. */
+  gguf?: { repo: string; quant: string };
 }
 export const MODELS: Model[] = [
   { id: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', label: 'Llama 3.2 3B', download: 'about 2 GB' },
@@ -27,7 +24,7 @@ export const MODELS: Model[] = [
     id: 'SmolLM2-360M-Instruct-Q4_K_M',
     label: 'SmolLM2 360M (CPU)',
     download: 'about 270 MB',
-    gguf: 'https://brentryan.com/models/SmolLM2-360M-Instruct-Q4_K_M/SmolLM2-360M-Instruct-Q4_K_M-00001-of-00004.gguf',
+    gguf: { repo: 'bartowski/SmolLM2-360M-Instruct-GGUF', quant: 'Q4_K_M' },
   },
 ];
 const DESKTOP_MODEL = MODELS[0];
