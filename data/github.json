@@ -1,10 +1,25 @@
 [
   {
+    "ts": "2026-12-20T04:43:54Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/238962aca9592709e11e5810eaacb99318079a61",
+    "ref": "238962aca959",
+    "id": "30847908110"
+  },
+  {
     "ts": "2026-12-20T04:43:53Z",
     "source": "github",
     "text": "merged pull request #8 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/8",
     "id": "24125307532"
+  },
+  {
+    "ts": "2026-12-20T04:42:45Z",
+    "source": "github",
+    "text": "created branch self-hosted-desktop-model in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30850868595"
   },
   {
     "ts": "2026-12-20T04:42:45Z",
@@ -35,6 +50,30 @@
     "id": "24124298313"
   },
   {
+    "ts": "2026-12-20T04:19:12Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (self-hosted-phone-model)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/506dd21ed42f29c6e485119678c50bbe3f3c6526",
+    "ref": "506dd21ed42f",
+    "id": "30846160194"
+  },
+  {
+    "ts": "2026-12-20T04:14:30Z",
+    "source": "github",
+    "text": "pushed to brentryan/models (main)",
+    "url": "https://github.com/brentryan/models/commits/08096b88663a0b8962adbb2f5051de4bb54ce152",
+    "ref": "08096b88663a",
+    "id": "30789511029"
+  },
+  {
+    "ts": "2026-12-20T04:10:19Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/697f0dbed7f528958e735e759581d2776fb904df",
+    "ref": "697f0dbed7f5",
+    "id": "30845382544"
+  },
+  {
     "ts": "2026-12-20T04:10:18Z",
     "source": "github",
     "text": "merged pull request #5 in brentryan/brentryan.github.io",
@@ -56,6 +95,21 @@
     "id": "24123754926"
   },
   {
+    "ts": "2026-12-20T04:09:11Z",
+    "source": "github",
+    "text": "created branch phone-cpu-chat in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30845287019"
+  },
+  {
+    "ts": "2026-12-20T03:55:32Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/da3513ed94e460e1b6c2a0316b72dd22cee9e787",
+    "ref": "da3513ed94e4",
+    "id": "30828194230"
+  },
+  {
     "ts": "2026-12-20T03:55:31Z",
     "source": "github",
     "text": "merged pull request #4 in brentryan/brentryan.github.io",
@@ -70,6 +124,21 @@
     "id": "24123100813"
   },
   {
+    "ts": "2026-12-20T03:54:26Z",
+    "source": "github",
+    "text": "created branch lighter-phone-chat in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30828102114"
+  },
+  {
+    "ts": "2026-12-20T03:46:05Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/6f28214e8200b8f3073710a76123f2529f668f49",
+    "ref": "6f28214e8200",
+    "id": "30847899070"
+  },
+  {
     "ts": "2026-12-20T03:46:04Z",
     "source": "github",
     "text": "merged pull request #3 in brentryan/brentryan.github.io",
@@ -82,6 +151,21 @@
     "text": "opened pull request #3 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/3",
     "id": "24122678979"
+  },
+  {
+    "ts": "2026-12-20T03:44:51Z",
+    "source": "github",
+    "text": "created branch chat-error-text in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30843696209"
+  },
+  {
+    "ts": "2026-12-20T03:38:41Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/0c44e7500cc0d5db70ab3ed847bc2b41a8a401cb",
+    "ref": "0c44e7500cc0",
+    "id": "30846502185"
   },
   {
     "ts": "2026-12-20T03:38:40Z",
@@ -103,6 +187,14 @@
     "text": "merged pull request #1 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/1",
     "id": "24121902868"
+  },
+  {
+    "ts": "2026-12-20T03:23:05Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (terminal-site)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/e5b4b84e35b05614f520e64c40de49d815099032",
+    "ref": "e5b4b84e35b0",
+    "id": "30841870491"
   },
   {
     "ts": "2026-12-20T03:20:13Z",
