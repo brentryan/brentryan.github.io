@@ -29,6 +29,22 @@
     "id": "24125255241"
   },
   {
+    "ts": "2026-12-20T04:37:05Z",
+    "source": "github",
+    "text": "pushed to brentryan/models-2 (main)",
+    "url": "https://github.com/brentryan/models-2/commits/75f5273da5e9841d2d8fe248c525a8547eb3e53b",
+    "ref": "75f5273da5e9",
+    "id": "30899056250"
+  },
+  {
+    "ts": "2026-12-20T04:25:04Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/0b11f585d8b7a8a30f623f163d4bfeee896fd250",
+    "ref": "0b11f585d8b7",
+    "id": "30898125480"
+  },
+  {
     "ts": "2026-12-20T04:25:03Z",
     "source": "github",
     "text": "merged pull request #7 in brentryan/brentryan.github.io",
@@ -41,6 +57,14 @@
     "text": "opened pull request #7 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/7",
     "id": "24124434059"
+  },
+  {
+    "ts": "2026-12-20T04:21:13Z",
+    "source": "github",
+    "text": "pushed to brentryan/brentryan.github.io (master)",
+    "url": "https://github.com/brentryan/brentryan.github.io/commits/e63d1c77381a4bceb1fe528d1f02d11a42077c27",
+    "ref": "e63d1c77381a",
+    "id": "30898601940"
   },
   {
     "ts": "2026-12-20T04:21:12Z",
@@ -86,6 +110,13 @@
     "text": "opened pull request #6 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/6",
     "id": "24123786795"
+  },
+  {
+    "ts": "2026-12-20T04:09:54Z",
+    "source": "github",
+    "text": "created branch self-hosted-phone-model in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30897772363"
   },
   {
     "ts": "2026-12-20T04:09:13Z",
@@ -180,6 +211,13 @@
     "text": "opened pull request #2 in brentryan/brentryan.github.io",
     "url": "https://github.com/brentryan/brentryan.github.io/pull/2",
     "id": "24122350205"
+  },
+  {
+    "ts": "2026-12-20T03:37:22Z",
+    "source": "github",
+    "text": "created branch phone-chat-model in brentryan/brentryan.github.io",
+    "url": "https://github.com/brentryan/brentryan.github.io",
+    "id": "30895339857"
   },
   {
     "ts": "2026-12-20T03:27:25Z",
