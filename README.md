@@ -46,15 +46,18 @@ The chat runs entirely in the visitor's browser. There is no backend, no API
 key and no logging. The model downloads only after the visitor asks a
 question and accepts the download. The desktop model is served from
 brentryan.com/models (the brentryan/models and brentryan/models-2 repos).
-The phone model comes from huggingface.co, so networks that block it cannot
-load chat on a phone.
+
+Chat is off on phones and tablets, which get the commands only: the small
+model that fits on a phone made false claims about Brent's career. To turn it
+back on, set `PHONE_CHAT` in `src/terminal/chat.ts`. The phone model comes from
+huggingface.co, so networks that block it cannot load it.
 
 There are two engines, picked with the model in `src/terminal/chat.ts`:
 
 - Desktops run the larger model on the GPU with
   [WebLLM](https://github.com/mlc-ai/web-llm). It needs WebGPU; desktop
   browsers without it get the commands without chat.
-- Phones and tablets run a small model on the CPU with
+- Phones and tablets, when chat is on, run a small model on the CPU with
   [wllama](https://github.com/ngxson/wllama) (`src/terminal/cpu.ts`). On the
   GPU an iPhone crashed loading the larger model and dropped the small one as
   soon as it started answering. The CPU is slow to read a prompt, so phones

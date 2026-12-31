@@ -3,7 +3,7 @@ import { facts } from '../src/lib/facts';
 import { activityLog, gitLog, mergeActivity, type ActivityItem } from '../src/lib/activity';
 import { buildFs, completePath, lookup, resolvePath } from '../src/lib/fs';
 import { complete, run, type Ctx } from '../src/terminal/commands';
-import { errorText, isPhone, modelDropped, pickModel } from '../src/terminal/chat';
+import { chatOff, errorText, isPhone, modelDropped, pickModel } from '../src/terminal/chat';
 
 const items: ActivityItem[] = [
   { ts: '2026-12-02T10:00:00Z', source: 'github', text: 'pushed 2 commits to a/b', ref: 'abc123' },
@@ -11,7 +11,7 @@ const items: ActivityItem[] = [
   { ts: '2026-12-01T10:00:00Z', source: 'x', text: 'posted a note' },
 ];
 const activity = mergeActivity(items);
-const ctx = (cwd = '/'): Ctx => ({ cwd, root: buildFs(facts, activityLog(activity)), facts, activity, history: ['ls'] });
+const ctx = (cwd = '/'): Ctx => ({ cwd, root: buildFs(facts, activityLog(activity)), facts, activity, history: ['ls'], chat: true });
 const out = (input: string, c = ctx()) => run(input, c).lines.map((l) => l.text).join('\n');
 
 describe('fake filesystem', () => {
@@ -41,6 +41,14 @@ describe('fake filesystem', () => {
 describe('commands', () => {
   it('lists commands in /help', () => {
     expect(out('/help')).toContain('./defend');
+  });
+
+  it('does not offer chat where it is off', () => {
+    const off: Ctx = { ...ctx(), chat: false, root: buildFs(facts, [], false) };
+    expect(out('/help')).toContain('chat model');
+    expect(out('/help', off)).not.toContain('chat model');
+    expect(out('cat README.md')).toContain('ask a question');
+    expect(out('cat README.md', off)).not.toContain('question');
   });
 
   it('ls, cd and cat walk the filesystem', () => {
@@ -110,6 +118,14 @@ describe('chat model selection', () => {
     expect(isPhone(mac, 5)).toBe(true);
     expect(isPhone(mac, 0)).toBe(false);
     expect(isPhone(windows, 0)).toBe(false);
+  });
+
+  it('turns chat off on phones and tablets only', () => {
+    expect(chatOff(iphone, 5)).toBe(true);
+    expect(chatOff(android, 5)).toBe(true);
+    expect(chatOff(mac, 5)).toBe(true);
+    expect(chatOff(mac, 0)).toBe(false);
+    expect(chatOff(windows, 10)).toBe(false);
   });
 
   it('gives phones the small model and desktops the large one', () => {

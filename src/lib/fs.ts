@@ -14,7 +14,7 @@ const slug = (s: string) =>
 const file = (content: string, exec = false): FsNode => ({ type: 'file', content, exec });
 
 /** The fake home directory, generated from the facts file. */
-export function buildFs(f: Facts, activityLines: string[]): FsNode {
+export function buildFs(f: Facts, activityLines: string[], chat = true): FsNode {
   const career: Record<string, FsNode> = {};
   for (const j of f.experience) {
     const year = j.dates.match(/\d{4}/)?.[0] ?? '0000';
@@ -42,7 +42,9 @@ export function buildFs(f: Facts, activityLines: string[]): FsNode {
           '',
           wrap(f.summary),
           '',
-          'Try: ls career, cat now.md, man brent, ./defend, or just ask a question.',
+          chat
+            ? 'Try: ls career, cat now.md, man brent, ./defend, or just ask a question.'
+            : 'Try: ls career, cat now.md, man brent, or ./defend.',
         ].join('\n'),
       ),
       'now.md': file(wrap(f.now)),
