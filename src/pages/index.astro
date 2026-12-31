@@ -125,6 +125,13 @@ const fontFace = `
         <div id="output" role="log" aria-live="polite"></div>
       </main>
 
+      <div id="menu" role="listbox" aria-label="Commands" hidden></div>
+
+      <nav id="chips" aria-label="Suggestions">
+        {questions.map((q) => <button type="button" data-run={q}>{q}</button>)}
+        {shortcuts.map((s) => <button type="button" class="cmd" data-run={s}>{s}</button>)}
+      </nav>
+
       <form id="prompt" autocomplete="off">
         <label id="ps1" class="ps1" for="input">~ &gt;</label>
         <input
@@ -138,13 +145,6 @@ const fontFace = `
           aria-label="Type a command or a question"
         />
       </form>
-
-      <div id="menu" role="listbox" aria-label="Commands" hidden></div>
-
-      <nav id="chips" aria-label="Suggestions">
-        {questions.map((q) => <button type="button" data-run={q}>{q}</button>)}
-        {shortcuts.map((s) => <button type="button" class="cmd" data-run={s}>{s}</button>)}
-      </nav>
 
       <footer id="status">
         <span id="status-model">chat: not loaded</span>
@@ -370,6 +370,12 @@ const fontFace = `
       #chips,
       #status {
         flex: none;
+      }
+      /* The slash menu and suggestions sit below the prompt, so it stays put when they change. */
+      #menu,
+      #chips,
+      #status {
+        order: 1;
       }
       #prompt {
         display: flex;
