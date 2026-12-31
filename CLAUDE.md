@@ -6,7 +6,9 @@ brentryan.com: a terminal-style personal site. Static Astro, no backend; chat ru
 
 ## Commands
 
-Node is pinned in `.tool-versions`. CI uses pnpm 8.15.8 with lockfile format 6.0, so use pnpm 8; a newer major can rewrite the lockfile. If `node` or `pnpm` is not on the PATH, prefix commands with `mise exec node@24.21.0 pnpm@8.15.8 --`.
+Node is pinned in `.tool-versions` and pnpm by `packageManager` in `package.json`, which CI also reads. If `node` or `pnpm` is not on the PATH, prefix commands with `mise exec node@24.21.0 pnpm@12.31.0 --`.
+
+pnpm settings, including the security overrides, live in `pnpm-workspace.yaml`; pnpm 12 ignores a `pnpm` block in `package.json`. It also holds back package versions less than a day old and blocks dependency install scripts unless they are approved there.
 
 ```bash
 pnpm install --frozen-lockfile

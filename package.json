@@ -2,6 +2,7 @@
   "name": "brentryan.com",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "version": "1.0.0",
   "description": "Terminal-style personal site for Brent Ryan",
   "scripts": {
@@ -20,11 +21,5 @@
   },
   "devDependencies": {
     "vitest": "5.1.2"
-  },
-  "pnpm": {
-    "overrides": {
-      "svgo>css-select": "^7.0.0",
-      "svgo>css-what": "^8.1.0"
-    }
   }
 }
