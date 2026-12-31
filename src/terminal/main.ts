@@ -333,9 +333,9 @@ document.addEventListener(
 );
 document.addEventListener('pointerdown', () => stopFollow?.(), true);
 
-// Clicking the screen focuses the prompt, unless the visitor is selecting text.
+// Clicking anywhere in the terminal focuses the prompt, unless the visitor is selecting text.
 const finePointer = matchMedia('(pointer: fine)').matches;
-screen.addEventListener('click', (e) => {
+$('app').addEventListener('click', (e) => {
   if (!getSelection()?.toString() && !(e.target as HTMLElement).closest('a, summary, button')) input.focus();
 });
 if (finePointer) input.focus({ preventScroll: true });

@@ -11,7 +11,7 @@ file. Built with Astro and deployed to GitHub Pages by a GitHub Action.
 | `content/facts.md` | The single source of facts. It feeds the static page, the fake filesystem, `man brent`, `/resume`, `resume.txt`, `llms.txt` and the chat model's prompt. |
 | `data/github.json` | Public GitHub activity, refreshed daily by `.github/workflows/activity.yml`. |
 | `data/x.json`, `data/linkedin.json` | X and LinkedIn activity, written by the weekly local job in `jobs/social-activity/TASK.md`. |
-| `src/pages/index.astro` | The page: static HTML for crawlers, styled as terminal output. |
+| `src/pages/index.astro` | The page: a welcome box and a prompt. The resume is also in the HTML for crawlers and visitors without scripts, hidden otherwise. |
 | `src/terminal/` | The terminal: commands, history, tab completion, slash menu, chat. |
 | `src/game/uptime.ts` | Uptime, the game behind `./defend`. Loaded only when it runs. |
 | `src/pages/model-test.astro` | `/model-test`: compares the candidate chat models. Not linked or indexed. |
