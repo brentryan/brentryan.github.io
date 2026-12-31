@@ -17,10 +17,11 @@ const statusTokens = $('status-tokens');
 
 const ctx: Ctx = {
   cwd: '/',
-  root: buildFs(facts, activityLog(activity)),
+  root: buildFs(facts, activityLog(activity), chat.ENABLED),
   facts,
   activity,
   history: [],
+  chat: chat.ENABLED,
 };
 
 let histIndex = -1;
@@ -31,6 +32,13 @@ let pendingQuestion: string | undefined;
 let consented = false;
 let totalTokens = 0;
 const turns: chat.Turn[] = [];
+
+// Without chat, drop everything on the page that invites a question.
+if (!chat.ENABLED) {
+  document.querySelectorAll('[data-chat]').forEach((el) => el.remove());
+  $('hint').textContent = 'Type /help for commands.';
+  input.setAttribute('aria-label', 'Type a command');
+}
 const defaultChips = chips.innerHTML;
 
 // ---------- output ----------
@@ -136,6 +144,13 @@ async function loadModel(): Promise<boolean> {
 }
 
 async function ask(question: string): Promise<void> {
+  if (!chat.ENABLED) {
+    print([
+      { text: 'Not a command. Chat is only available on desktop browsers.', cls: 'error' },
+      { text: 'Try: /help, /resume, man brent, ls, cat, ./defend', cls: 'dim' },
+    ]);
+    return;
+  }
   if (question.length > chat.MAX_INPUT) {
     say(`Keep questions under ${chat.MAX_INPUT} characters.`, 'error');
     return;
@@ -353,7 +368,8 @@ if (vv) {
 }
 
 setPrompt();
-if (!chat.supported()) statusModel.textContent = 'chat: needs WebGPU';
+if (!chat.ENABLED) statusModel.textContent = 'chat: desktop only';
+else if (!chat.supported()) statusModel.textContent = 'chat: needs WebGPU';
 
 // ---------- boot animation ----------
 

@@ -52,6 +52,17 @@ const PHONE_MODEL = MODELS[5];
 export const isPhone = (userAgent: string, maxTouchPoints = 0) =>
   /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 
+/**
+ * Chat is off on phones: the small model gave visitors false claims about
+ * Brent's career. /model-test still runs it. Set this to true to turn chat back on.
+ */
+const PHONE_CHAT = false;
+
+export const chatOff = (userAgent: string, maxTouchPoints = 0) => !PHONE_CHAT && isPhone(userAgent, maxTouchPoints);
+
+/** Whether this device offers chat at all. */
+export const ENABLED = typeof navigator === 'undefined' || !chatOff(navigator.userAgent, navigator.maxTouchPoints);
+
 export const pickModel = (userAgent: string, maxTouchPoints = 0) =>
   isPhone(userAgent, maxTouchPoints) ? PHONE_MODEL : DESKTOP_MODEL;
 

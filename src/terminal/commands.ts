@@ -29,6 +29,8 @@ export interface Ctx {
   facts: Facts;
   activity: ActivityItem[];
   history: string[];
+  /** Whether this device offers chat. */
+  chat: boolean;
 }
 
 export const COMMANDS: { name: string; desc: string }[] = [
@@ -109,8 +111,9 @@ export function run(input: string, ctx: Ctx): Result {
       return {
         lines: [
           ...COMMANDS.map((c) => ({ text: `  ${c.name.padEnd(24)}${c.desc}` })),
-          { text: '' },
-          { text: 'Anything else is a question for the chat model.', cls: 'dim' },
+          ...(ctx.chat
+            ? [{ text: '' }, { text: 'Anything else is a question for the chat model.', cls: 'dim' as const }]
+            : []),
         ],
       };
     case '/resume':

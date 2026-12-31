@@ -72,7 +72,7 @@ const fontFace = `
           <p class="banner-tag">* Welcome to brentryan.com</p>
           <h1>{m.name}</h1>
           <p class="banner-title">{role} <span class="dim">|</span> {m.location}</p>
-          <p class="banner-hint dim">Ask a question, or type /help for commands.</p>
+          <p id="hint" class="banner-hint dim">Ask a question, or type /help for commands.</p>
         </header>
 
         <section id="static" aria-label={`About ${m.name}`}>
@@ -128,7 +128,7 @@ const fontFace = `
       <div id="menu" role="listbox" aria-label="Commands" hidden></div>
 
       <nav id="chips" aria-label="Suggestions">
-        {questions.map((q) => <button type="button" data-run={q}>{q}</button>)}
+        {questions.map((q) => <button type="button" data-chat data-run={q}>{q}</button>)}
         {shortcuts.map((s) => <button type="button" class="cmd" data-run={s}>{s}</button>)}
       </nav>
 
@@ -148,8 +148,8 @@ const fontFace = `
 
       <footer id="status">
         <span id="status-model">chat: not loaded</span>
-        <span id="status-tokens">0 tokens</span>
-        <span class="notice">Chat runs in your browser on a small model and can be wrong. Nothing you type is sent or logged.</span>
+        <span id="status-tokens" data-chat>0 tokens</span>
+        <span class="notice" data-chat>Chat runs in your browser on a small model and can be wrong. Nothing you type is sent or logged.</span>
       </footer>
     </div>
     <div id="game" hidden></div>
