@@ -11,7 +11,7 @@ file. Built with Astro and deployed to GitHub Pages by a GitHub Action.
 | `content/facts.md` | The single source of facts. It feeds the static page, the fake filesystem, `man brent`, `/resume`, `resume.txt`, `llms.txt` and the chat model's prompt. |
 | `data/github.json` | Public GitHub activity, refreshed daily by `.github/workflows/activity.yml`. |
 | `data/x.json`, `data/linkedin.json` | X and LinkedIn activity, written by the weekly local job in `jobs/social-activity/TASK.md`. |
-| `src/pages/index.astro` | The page: a welcome box and a prompt. The resume is also in the HTML for crawlers and visitors without scripts, hidden otherwise. |
+| `src/pages/index.astro` | The page: a short header, with the prompt pinned to the bottom. The resume is also in the HTML for crawlers and visitors without scripts, hidden otherwise. |
 | `src/terminal/` | The terminal: commands, history, tab completion, slash menu, chat. |
 | `src/game/uptime.ts` | Uptime, the game behind `./defend`. Loaded only when it runs. |
 | `src/pages/model-test.astro` | `/model-test`: compares the candidate chat models. Not linked or indexed. |
@@ -68,7 +68,7 @@ Compare the candidates at `/model-test` before changing either.
 ## When the title or employer changes
 
 1. Edit the front matter and the Summary in `content/facts.md`.
-2. Update the suggested questions in `src/pages/index.astro` if they name the employer.
+2. Update the prompt's placeholder question in `src/pages/index.astro` if it names the employer.
 3. Replace `public/og.jpg` (1200 x 630) with a fresh screenshot of the page.
 4. Push to `master`.
 

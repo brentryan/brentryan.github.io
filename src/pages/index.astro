@@ -20,13 +20,7 @@ const jsonLd = {
   sameAs: [m.github, m.x, m.linkedin],
 };
 
-const questions = [
-  'What do you do at Cvent?',
-  'What did you build at Zynga?',
-  'How did you get started?',
-  "What's your tech stack?",
-];
-const shortcuts = ['/help', '/resume', '/now', 'man brent', './defend'];
+const shortcuts = ['/resume', '/now', 'man brent', './defend'];
 
 const fontFace = `
 @font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url('${font400}') format('woff2')}
@@ -69,17 +63,26 @@ const fontFace = `
     <div id="app">
       <main id="screen">
         <header class="banner">
-          <p class="banner-tag">* Welcome to brentryan.com</p>
-          <h1>{m.name}</h1>
-          <p class="banner-title">{role} <span class="dim">|</span> {m.location}</p>
-          <p id="hint" class="banner-hint dim">Ask a question, or type /help for commands.</p>
+          <svg class="logo" viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="var(--accent)" d="M1 0h12v1h1v10h-1v1H1v-1H0V1h1z" />
+            <path fill="var(--bg)" d="M3 3h2v1h1v1h1v2H6v1H5v1H3V8h1V7h1V5H4V4H3zM8 8h4v1H8z" />
+          </svg>
+          <div>
+            <h1>{m.name} <span class="dim">brentryan.com</span></h1>
+            <p class="dim">{role}</p>
+            <p class="dim">{m.location}</p>
+          </div>
         </header>
+        <p id="hint" class="dim">
+          <span data-chat>Ask a question, or type </span><span data-no-chat hidden>Type </span><button type="button" data-run="/help">/help</button> for commands
+          <span class="try">{shortcuts.map((s) => <> · <button type="button" data-run={s}>{s}</button></>)}</span>
+        </p>
 
         <section id="static" aria-label={`About ${m.name}`}>
-          <h2><span class="ps1">~ &gt;</span> cat README.md <span class="dim"># about {m.name}</span></h2>
+          <h2><span class="ps1">❯</span> cat README.md <span class="dim"># about {m.name}</span></h2>
           <p>{facts.summary}</p>
 
-          <h2><span class="ps1">~ &gt;</span> ls career/ <span class="dim"># career timeline</span></h2>
+          <h2><span class="ps1">❯</span> ls career/ <span class="dim"># career timeline</span></h2>
           {
             facts.experience.map((j) => (
               <details>
@@ -95,7 +98,7 @@ const fontFace = `
             ))
           }
 
-          <h2><span class="ps1">~ &gt;</span> ls projects/ <span class="dim"># things I built</span></h2>
+          <h2><span class="ps1">❯</span> ls projects/ <span class="dim"># things I built</span></h2>
           <dl>
             {
               facts.projects.map((p) => (
@@ -109,11 +112,11 @@ const fontFace = `
             }
           </dl>
 
-          <h2><span class="ps1">~ &gt;</span> cat skills education <span class="dim"># skills and education</span></h2>
+          <h2><span class="ps1">❯</span> cat skills education <span class="dim"># skills and education</span></h2>
           <p>{facts.skills.join(' · ')}</p>
           <p>Education: {facts.education.join(', ')}</p>
 
-          <h2><span class="ps1">~ &gt;</span> /links <span class="dim"># find me elsewhere</span></h2>
+          <h2><span class="ps1">❯</span> /links <span class="dim"># find me elsewhere</span></h2>
           <p class="links">
             <a href={m.linkedin} rel="me noopener">LinkedIn</a>
             <a href={m.github} rel="me noopener">GitHub</a>
@@ -127,13 +130,10 @@ const fontFace = `
 
       <div id="menu" role="listbox" aria-label="Commands" hidden></div>
 
-      <nav id="chips" aria-label="Suggestions">
-        {questions.map((q) => <button type="button" data-chat data-run={q}>{q}</button>)}
-        {shortcuts.map((s) => <button type="button" class="cmd" data-run={s}>{s}</button>)}
-      </nav>
+      <div id="chips" role="group" aria-label="Answers" hidden></div>
 
       <form id="prompt" autocomplete="off">
-        <label id="ps1" class="ps1" for="input">~ &gt;</label>
+        <label id="ps1" class="ps1" for="input">❯</label>
         <input
           id="input"
           type="text"
@@ -142,11 +142,13 @@ const fontFace = `
           autocapitalize="off"
           autocorrect="off"
           enterkeyhint="send"
+          placeholder={'Try "What did you build at Zynga?"'}
           aria-label="Type a command or a question"
         />
       </form>
 
       <footer id="status">
+        <span class="mode" aria-hidden="true">▸▸</span>
         <span id="status-model">chat: not loaded</span>
         <span id="status-tokens" data-chat>0 tokens</span>
         <span class="notice" data-chat>Chat runs in your browser on a small model and can be wrong. Nothing you type is sent or logged.</span>
@@ -212,9 +214,9 @@ const fontFace = `
         flex-direction: column;
         padding: 0 16px;
       }
-      /* As tall as its output, so the prompt follows it and stops at the bottom of the window. */
+      /* Fills the space above the prompt, which stays pinned to the bottom of the window. */
       #screen {
-        flex: 0 1 auto;
+        flex: 1;
         min-height: 0;
         overflow-y: auto;
         padding: 16px 0 8px;
@@ -232,22 +234,37 @@ const fontFace = `
         white-space: nowrap;
       }
       .banner {
-        border: 1px solid var(--accent);
-        border-radius: 6px;
-        padding: 12px 16px;
-        margin-bottom: 16px;
-        width: fit-content;
-        max-width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 2ch;
       }
       .banner p {
         margin: 0;
       }
-      .banner-tag {
-        color: var(--accent);
+      .logo {
+        flex: none;
+        width: 56px;
+        height: 48px;
       }
       h1 {
-        margin: 4px 0 0;
-        font-size: 22px;
+        margin: 0;
+        font-size: inherit;
+        color: #d6ffe0;
+      }
+      h1 .dim {
+        font-weight: 400;
+      }
+      #hint {
+        margin: 16px 0;
+      }
+      #hint button {
+        padding: 0;
+        color: #d6ffe0;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        white-space: nowrap;
+      }
+      #hint button:hover {
         color: var(--accent);
       }
       h2 {
@@ -319,7 +336,7 @@ const fontFace = `
       #menu {
         border: 1px solid var(--line);
         border-radius: 6px;
-        margin-top: 6px;
+        margin-bottom: 6px;
         max-height: 40vh;
         overflow-y: auto;
       }
@@ -344,12 +361,14 @@ const fontFace = `
         border: 0;
         cursor: pointer;
       }
+      /* Tappable answers, shown only while the terminal asks a yes or no question. */
       #chips {
         display: flex;
         gap: 8px;
-        overflow-x: auto;
         padding: 6px 0;
-        scrollbar-width: none;
+      }
+      #chips[hidden] {
+        display: none;
       }
       #chips button {
         flex: none;
@@ -358,9 +377,6 @@ const fontFace = `
         padding: 6px 12px;
         min-height: 36px;
         white-space: nowrap;
-      }
-      #chips button.cmd {
-        color: var(--accent);
       }
       #chips button:hover,
       #chips button:focus-visible {
@@ -371,19 +387,14 @@ const fontFace = `
       #status {
         flex: none;
       }
-      /* The slash menu and suggestions sit below the prompt, so it stays put when they change. */
-      #menu,
-      #chips,
-      #status {
-        order: 1;
-      }
       #prompt {
         display: flex;
         align-items: center;
         gap: 1ch;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 8px 12px;
+        margin: 0 -16px;
+        border: solid var(--dim);
+        border-width: 1px 0;
+        padding: 6px 16px;
       }
       #prompt:focus-within {
         border-color: var(--accent);
@@ -399,6 +410,13 @@ const fontFace = `
         border: 0;
         outline: 0;
         caret-color: var(--accent);
+      }
+      #input::placeholder {
+        color: var(--dim);
+        opacity: 1;
+      }
+      .mode {
+        color: var(--accent);
       }
       #status {
         display: flex;
@@ -427,6 +445,10 @@ const fontFace = `
         }
         #app {
           padding: 0 10px;
+        }
+        #prompt {
+          margin: 0 -10px;
+          padding: 6px 10px;
         }
         .dates {
           min-width: 0;

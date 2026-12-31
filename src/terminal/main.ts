@@ -36,10 +36,10 @@ const turns: chat.Turn[] = [];
 // Without chat, drop everything on the page that invites a question.
 if (!chat.ENABLED) {
   document.querySelectorAll('[data-chat]').forEach((el) => el.remove());
-  $('hint').textContent = 'Type /help for commands.';
+  document.querySelectorAll<HTMLElement>('[data-no-chat]').forEach((el) => (el.hidden = false));
   input.setAttribute('aria-label', 'Type a command');
+  input.placeholder = 'Try "/resume"';
 }
-const defaultChips = chips.innerHTML;
 
 // ---------- output ----------
 
@@ -80,18 +80,18 @@ function echo(value: string): void {
   output.append(el);
 }
 
-const setPrompt = () => (ps1.textContent = `${showPath(ctx.cwd)} >`);
+const setPrompt = () => (ps1.textContent = ctx.cwd === '/' ? '❯' : `${showPath(ctx.cwd)} ❯`);
 
 // ---------- chips and slash menu ----------
 
-function setChips(labels?: string[]): void {
-  chips.innerHTML = labels
-    ? labels.map((l) => `<button type="button" data-run="${l}">${l}</button>`).join('')
-    : defaultChips;
+function setChips(labels: string[] = []): void {
+  chips.hidden = labels.length === 0;
+  chips.innerHTML = labels.map((l) => `<button type="button" data-run="${l}">${l}</button>`).join('');
 }
 
-chips.addEventListener('click', (e) => {
-  const run = (e.target as HTMLElement).closest('button')?.dataset.run;
+// Buttons in the hint line and the chips run their command.
+$('app').addEventListener('click', (e) => {
+  const run = (e.target as HTMLElement).closest<HTMLElement>('#hint button, #chips button')?.dataset.run;
   if (run) exec(run);
 });
 
