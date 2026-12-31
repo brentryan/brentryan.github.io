@@ -12,13 +12,19 @@
     "activity:github": "node scripts/fetch-github-activity.mjs"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/jetbrains-mono": "6.0.2",
     "@mlc-ai/web-llm": "0.2.89",
     "@wllama/wllama": "4.1.0",
     "@wllama/wllama-compat": "4.1.0",
-    "astro": "7.5.2"
+    "astro": "7.5.7"
   },
   "devDependencies": {
     "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "svgo>css-select": "^7.0.0",
+      "svgo>css-what": "^8.1.0"
+    }
   }
 }
